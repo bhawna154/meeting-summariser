@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteGenius — AI Content Summariser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* ── Reset & Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary:    #6366f1;
+  --primary-d:  #4338ca;
+  --primary-l:  #eef2ff;
+  --accent:     #10b981;
+  --accent-d:   #059669;
+  --warn:       #f59e0b;
+  --danger:     #ef4444;
+  --bg:         #f1f5f9;
+  --card-bg:    #ffffff;
+  --text:       #0f172a;
+  --text-2:     #475569;
+  --muted:      #94a3b8;
+  --border:     #e2e8f0;
+  --radius:     20px;
+  --radius-sm:  12px;
+  --shadow:     0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06);
+  --shadow-lg:  0 12px 40px rgba(99,102,241,0.15);
+}
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ── Welcome / Landing Page ── */
+#welcome-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 20px;
+}
+/* Animated floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: floatOrb 8s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: #6366f1; top: -100px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 300px; height: 300px; background: #8b5cf6; bottom: -80px; right: -80px; animation-delay: 2s; }
+.orb-3 { width: 250px; height: 250px; background: #06b6d4; top: 40%; left: 60%; animation-delay: 4s; }
+.orb-4 { width: 200px; height: 200px; background: #10b981; bottom: 20%; left: 10%; animation-delay: 1s; }
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(30px, -30px) scale(1.05); }
+  66%       { transform: translate(-20px, 20px) scale(0.95); }
+}
+/* Animated particles */
+.particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%;
+  animation: particleFly linear infinite;
+}
+@keyframes particleFly {
+  0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+}
+/* Welcome content */
+.welcome-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  max-width: 800px;
+}
+.welcome-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  animation: fadeInDown 0.8s ease both;
+}
+.welcome-logo-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  box-shadow: 0 8px 32px rgba(99,102,241,0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 8px 32px rgba(99,102,241,0.5); }
+  50%       { box-shadow: 0 8px 48px rgba(99,102,241,0.8); }
+}
+.welcome-brand {
+  text-align: left;
+}
+.welcome-brand-name {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.welcome-brand-name span { color: #818cf8; }
+.welcome-brand-sub {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.welcome-headline {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+.welcome-headline .highlight {
+  background: linear-gradient(135deg, #818cf8, #c084fc, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.welcome-sub {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.65);
+  max-width: 560px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+/* Feature pills */
+.welcome-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 48px;
+  animation: fadeInUp 0.8s ease 0.5s both;
+}
+.feature-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 30px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s;
+}
+.feature-pill:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+/* CTA Button */
+.welcome-cta {
+  animation: fadeInUp 0.8s ease 0.6s both;
+}
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 48px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 8px 32px rgba(99,102,241,0.5);
+  transition: all 0.3s;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+.btn-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(99,102,241,0.65); }
+.btn-cta:hover::before { opacity: 1; }
+.btn-cta:active { transform: translateY(-1px); }
+.cta-arrow { font-size: 1.3rem; transition: transform 0.3s; }
+.btn-cta:hover .cta-arrow { transform: translateX(4px); }
+/* Stats row */
+.welcome-stats {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  margin-top: 56px;
+  animation: fadeInUp 0.8s ease 0.8s both;
+}
+.stat-item { text-align: center; }
+.stat-num { font-family: "Space Grotesk", sans-serif; font-size: 2rem; font-weight: 700; color: #fff; }
+.stat-num span { color: #818cf8; }
+.stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+/* Scroll indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.75rem;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+/* ── Animations ── */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: slideIn 0.5s ease both; }
+
+/* ── App Page (shown after welcome) ── */
+#app-page { display: none; flex-direction: column; min-height: 100vh; }
+#app-page.visible { display: flex; }
+
+/* ── Navbar ── */
+.navbar {
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.navbar-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.navbar-name {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.navbar-name span { color: #818cf8; }
+.navbar-tagline {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  font-weight: 400;
+}
+.navbar-chips { display: flex; gap: 8px; }
+.nav-chip {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.7);
+  font-weight: 500;
+}
+
+/* ── Main ── */
+main { flex: 1; max-width: 960px; width: 100%; margin: 32px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 24px; }
+/* ── Card ── */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+  border: 1px solid var(--border);
+  animation: slideIn 0.4s ease both;
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-header { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.card-title-wrap { display: flex; align-items: center; gap: 10px; }
+.card-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary-l), #e0e7ff); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.card h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+/* ── Input Tabs ── */
+.input-tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--bg); padding: 5px; border-radius: 14px; width: fit-content; }
+.input-tab-btn { display: flex; align-items: center; gap: 6px; padding: 10px 22px; border: none; border-radius: 10px; background: transparent; font-size: 0.88rem; font-weight: 600; color: var(--text-2); cursor: pointer; transition: all 0.25s; font-family: inherit; }
+.input-tab-btn:hover { color: var(--primary); background: white; }
+.input-tab-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(99,102,241,0.15); }
+/* ── Drop Zone ── */
+.drop-zone { border: 2px dashed #c7d2fe; border-radius: var(--radius-sm); padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.25s; margin-bottom: 16px; background: linear-gradient(135deg, #fafbff, #f5f3ff); }
+.drop-zone:hover, .drop-zone.drag-over { background: var(--primary-l); border-color: var(--primary); transform: scale(1.01); }
+.drop-icon-wrap { width: 68px; height: 68px; background: linear-gradient(135deg, var(--primary-l), #e0e7ff); border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 2rem; box-shadow: 0 4px 16px rgba(99,102,241,0.15); }
+.drop-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.drop-sub { font-size: 0.88rem; color: var(--text-2); margin-bottom: 10px; }
+.drop-hint { font-size: 0.78rem; color: var(--muted); background: var(--bg); display: inline-block; padding: 4px 14px; border-radius: 20px; border: 1px solid var(--border); }
+/* ── Main ── */
+main { flex: 1; max-width: 900px; width: 100%; margin: 32px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 24px; }
+/* ── Card ── */
+.card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; border: 1px solid var(--border); }
+.card-header { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.card-title-wrap { display: flex; align-items: center; gap: 10px; }
+.card-icon { width: 36px; height: 36px; background: var(--primary-l); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.card h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+/* ── Input Tabs ── */
+.input-tabs { display: flex; gap: 8px; margin-bottom: 20px; background: var(--bg); padding: 4px; border-radius: 12px; width: fit-content; }
+.input-tab-btn { display: flex; align-items: center; gap: 6px; padding: 9px 20px; border: none; border-radius: 9px; background: transparent; font-size: 0.88rem; font-weight: 600; color: var(--text-2); cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.input-tab-btn:hover { color: var(--primary); background: white; }
+.input-tab-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+/* ── Drop Zone ── */
+.drop-zone { border: 2px dashed #c7d2fe; border-radius: var(--radius-sm); padding: 44px 24px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; background: #fafbff; }
+.drop-zone:hover, .drop-zone.drag-over { background: var(--primary-l); border-color: var(--primary); }
+.drop-icon-wrap { width: 64px; height: 64px; background: var(--primary-l); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 1.8rem; }
+.drop-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.drop-sub { font-size: 0.88rem; color: var(--text-2); margin-bottom: 10px; }
+.drop-hint { font-size: 0.78rem; color: var(--muted); background: var(--bg); display: inline-block; padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); }
+.browse-link { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 600; }
+/* ── File Info ── */
+.file-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.88rem; margin-bottom: 16px; color: #166534; font-weight: 500; }
+/* ── URL Input ── */
+.url-input-wrap { display: flex; align-items: center; gap: 0; border: 2px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 10px; transition: border-color 0.2s; background: white; }
+.url-input-wrap:focus-within { border-color: var(--primary); }
+.url-icon { padding: 0 12px; font-size: 1rem; color: var(--muted); }
+.url-input-wrap input[type="url"] { flex: 1; border: none; outline: none; padding: 12px 8px; font-size: 0.92rem; color: var(--text); font-family: inherit; background: transparent; }
+.btn-load { padding: 12px 22px; background: var(--primary); color: #fff; border: none; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: inherit; white-space: nowrap; }
+.btn-load:hover { background: var(--primary-d); }
+.url-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+/* ── Section Divider ── */
+.section-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 20px; color: var(--muted); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+.section-divider::before, .section-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+/* ── Options ── */
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.option-group { display: flex; flex-direction: column; gap: 6px; }
+.option-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+.label-icon { font-size: 0.9rem; }
+.label-hint { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.option-group select, .option-group input[type="number"], .option-group textarea { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem; color: var(--text); background: #fff; transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit; resize: vertical; }
+.option-group select:focus, .option-group input:focus, .option-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+/* ── Advanced Options ── */
+.advanced-options { margin-bottom: 20px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.advanced-options summary { padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: var(--text-2); cursor: pointer; background: var(--bg); list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+.advanced-options summary::-webkit-details-marker { display: none; }
+.advanced-options summary::before { content: "▶"; font-size: 0.65rem; transition: transform 0.2s; }
+.advanced-options[open] summary::before { transform: rotate(90deg); }
+.advanced-options summary:hover { background: #f1f5f9; }
+.advanced-inner { padding: 16px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border); }
+/* ── Process Button ── */
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px; background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(79,70,229,0.35); font-family: inherit; letter-spacing: 0.2px; }
+.btn-primary:hover:not(:disabled) { opacity: 0.92; box-shadow: 0 6px 20px rgba(79,70,229,0.45); }
+.btn-primary:active:not(:disabled) { transform: scale(0.99); }
+.btn-primary:disabled { background: #e2e8f0; color: var(--muted); cursor: not-allowed; box-shadow: none; }
+.btn-download { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent); color: #fff; border-radius: var(--radius-sm); text-decoration: none; font-size: 0.88rem; font-weight: 700; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(16,185,129,0.3); font-family: inherit; }
+.btn-download:hover { background: var(--accent-d); }
+/* ── Generate Video Button ── */
+.btn-gen-video { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(124,58,237,0.35); font-family: inherit; }
+.btn-gen-video:hover { opacity: 0.88; }
+.btn-gen-video:disabled { background: #e2e8f0; color: var(--muted); cursor: not-allowed; box-shadow: none; }
+/* ── Spinner ── */
+.spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-hidden { display: none; }
+/* ── Progress Steps ── */
+.progress-steps { display: flex; flex-direction: column; gap: 10px; }
+.step { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--bg); border-radius: var(--radius-sm); border: 1.5px solid var(--border); transition: all 0.3s; }
+.step-left { display: flex; align-items: center; gap: 14px; }
+.step-num { width: 32px; height: 32px; background: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.step-title { font-size: 0.92rem; font-weight: 600; color: var(--text); }
+.step-desc  { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.step-status { font-size: 1.2rem; }
+.step.active { background: var(--primary-l); border-color: #c7d2fe; }
+.step.active .step-num { background: var(--primary); color: white; }
+.step.done { background: #f0fdf4; border-color: #bbf7d0; }
+.step.done .step-num { background: var(--accent); color: white; }
+/* ── Results Header ── */
+.results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 2px solid var(--border); }
+/* ── Metrics Bar ── */
+.metrics-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.metric-chip {
+  background: linear-gradient(135deg, #fff, #f8faff);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 0.82rem;
+  display: flex; flex-direction: column; gap: 4px;
+  min-width: 100px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.metric-chip:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(99,102,241,0.12); }
+.metric-chip .chip-label { color: var(--muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+.metric-chip .chip-value { font-weight: 800; color: var(--text); font-size: 1.1rem; font-family: "Space Grotesk", sans-serif; }
+.metric-chip.good { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #86efac; }
+.metric-chip.good .chip-value { color: #059669; }
+.metric-chip.warn { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fcd34d; }
+.metric-chip.warn .chip-value { color: #d97706; }
+/* ── Result Tabs ── */
+.tabs {
+  display: flex; gap: 4px;
+  background: linear-gradient(135deg, #f1f5f9, #e8edf5);
+  padding: 5px; border-radius: 16px;
+  margin-bottom: 24px; flex-wrap: wrap;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+}
+.tab-btn {
+  flex: 1; padding: 10px 14px; border: none;
+  background: transparent; font-size: 0.8rem; font-weight: 600;
+  color: var(--text-2); cursor: pointer; border-radius: 12px;
+  transition: all 0.25s; font-family: inherit; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--primary); background: rgba(255,255,255,0.7); }
+.tab-btn.active {
+  background: white; color: var(--primary);
+  box-shadow: 0 2px 8px rgba(99,102,241,0.15);
+}
+/* ── Content Boxes ── */
+.content-box { background: linear-gradient(135deg, #fafbff, #f5f7ff); border-radius: var(--radius-sm); padding: 24px; font-size: 0.93rem; line-height: 1.9; white-space: pre-wrap; color: var(--text); border: 1.5px solid #e0e7ff; }
+.transcript-box { max-height: 440px; overflow-y: auto; font-size: 0.85rem; font-family: "SF Mono", "Fira Code", monospace; background: #0f172a; color: #e2e8f0; border-color: #1e293b; border-radius: var(--radius-sm); padding: 20px; line-height: 1.8; white-space: pre-wrap; }
+/* ── Summary Card ── */
+.summary-card {
+  background: linear-gradient(135deg, #fafbff 0%, #f0f4ff 100%);
+  border: 1.5px solid #c7d2fe;
+  border-radius: var(--radius);
+  padding: 28px;
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--text);
+  position: relative;
+  overflow: hidden;
+}
+.summary-card::before {
+  content: "❝";
+  position: absolute;
+  top: 12px; left: 20px;
+  font-size: 4rem;
+  color: #c7d2fe;
+  font-family: Georgia, serif;
+  line-height: 1;
+  pointer-events: none;
+}
+.summary-card p { padding-left: 8px; }
+/* ── Key Points ── */
+.keypoints-grid { display: flex; flex-direction: column; gap: 12px; }
+.kp-card {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 18px 20px;
+  background: white;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: all 0.25s;
+  animation: slideIn 0.4s ease both;
+}
+.kp-card:hover { border-color: #c7d2fe; box-shadow: 0 4px 20px rgba(99,102,241,0.1); transform: translateX(4px); }
+.kp-num {
+  min-width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  color: white; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+.kp-text { font-size: 0.95rem; line-height: 1.6; color: var(--text); font-weight: 500; padding-top: 6px; }
+/* ── Action Items ── */
+.action-item {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  transition: all 0.25s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  animation: slideIn 0.4s ease both;
+}
+.action-item:hover { border-left-color: var(--accent-d); box-shadow: 0 4px 20px rgba(16,185,129,0.12); transform: translateX(3px); }
+.action-item .action-text { font-size: 0.95rem; line-height: 1.6; margin-bottom: 10px; color: var(--text); font-weight: 500; }
+.action-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { font-size: 0.72rem; padding: 4px 12px; border-radius: 20px; font-weight: 700; }
+.badge-assignee { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #5b21b6; }
+.badge-deadline { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+.badge-score    { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+.no-items { color: var(--muted); font-size: 0.9rem; padding: 40px 0; text-align: center; }
+/* ── Evaluation ── */
+.eval-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.eval-card {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: all 0.2s;
+}
+.eval-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+.eval-card .eval-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+.eval-card .eval-value { font-size: 1.6rem; font-weight: 800; color: var(--text); font-family: "Space Grotesk", sans-serif; }
+.eval-card .eval-note  { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+.eval-card.pass { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #86efac; }
+.eval-card.pass .eval-value { color: #059669; }
+.eval-card.fail { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fca5a5; }
+.eval-card.fail .eval-value { color: var(--danger); }
+.eval-section-title { font-size: 0.9rem; font-weight: 700; color: var(--text); margin: 24px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+/* ── Error Box ── */
+.error-box { background: #fef2f2; border: 1.5px solid #fecaca; border-radius: var(--radius-sm); padding: 16px 20px; color: var(--danger); display: flex; gap: 12px; align-items: flex-start; }
+.error-icon { font-size: 1.2rem; flex-shrink: 0; }
+.error-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+#error-message { font-size: 0.87rem; opacity: 0.85; }
+/* ── Footer ── */
+footer { text-align: center; padding: 20px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); background: var(--card-bg); }
+.footer-inner { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.footer-sep { color: var(--border); }
+/* ── Analysis Cards ── */
+.analysis-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 14px; }
+.analysis-card-title { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.sentiment-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.sentiment-badge { padding: 4px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
+.sentiment-positive { background: #d1fae5; color: #065f46; }
+.sentiment-negative { background: #fef2f2; color: #991b1b; }
+.sentiment-neutral  { background: #f1f5f9; color: #475569; }
+.sentiment-desc { font-size: 0.82rem; color: var(--text-2); }
+.metric-mini-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.metric-mini { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; display: flex; flex-direction: column; gap: 2px; }
+.mini-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.mini-value { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+.topics-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-badge { background: var(--primary-l); color: var(--primary); border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
+.term-badge { background: #f0fdf4; color: #065f46; border-radius: 20px; padding: 4px 10px; font-size: 0.78rem; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.term-count { background: #bbf7d0; border-radius: 10px; padding: 1px 6px; font-size: 0.7rem; font-weight: 700; }
+.timeline-list { display: flex; flex-direction: column; gap: 8px; }
+.timeline-item { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.timeline-item:last-child { border-bottom: none; }
+.timeline-time { background: var(--primary-l); color: var(--primary); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.timeline-event { font-size: 0.85rem; color: var(--text-2); line-height: 1.5; }
+.btn-copy { padding: 8px 18px; background: var(--primary-l); color: var(--primary); border: 1.5px solid #c7d2fe; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.btn-copy:hover { background: var(--primary); color: white; }
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+/* ── Flashcards ── */
+.flashcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.flashcard { height: 220px; perspective: 1000px; cursor: pointer; }
+.flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.55s cubic-bezier(.4,0,.2,1); transform-style: preserve-3d; }
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back { position: absolute; inset: 0; border-radius: var(--radius-sm); padding: 18px; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: space-between; border: 1.5px solid var(--border); }
+.flashcard-front { background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%); border-color: #c7d2fe; }
+.flashcard-back  { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #bbf7d0; transform: rotateY(180deg); }
+.fc-meta { display: flex; justify-content: space-between; align-items: center; }
+.fc-cat  { font-size: 0.72rem; font-weight: 700; color: var(--primary); background: var(--primary-l); padding: 2px 8px; border-radius: 10px; }
+.fc-diff { font-size: 0.72rem; font-weight: 700; }
+.fc-num  { font-size: 0.75rem; color: var(--muted); }
+.fc-question { font-size: 0.92rem; font-weight: 600; color: var(--text); line-height: 1.5; flex: 1; display: flex; align-items: center; }
+.fc-answer-label { font-size: 0.72rem; font-weight: 700; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; }
+.fc-answer { font-size: 0.88rem; color: var(--text); line-height: 1.5; flex: 1; display: flex; align-items: center; overflow: hidden; }
+.fc-hint { font-size: 0.72rem; color: var(--muted); text-align: center; }
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .card { padding: 20px; }
+  .options-grid { grid-template-columns: 1fr; }
+  .eval-grid { grid-template-columns: 1fr 1fr; }
+  .results-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .logo { flex-direction: column; gap: 8px; }
+  .logo-text-wrap { text-align: center; }
+  .tabs { gap: 4px; }
+  .tab-btn { font-size: 0.75rem; padding: 8px 6px; }
+  header { padding: 28px 16px 24px; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       WELCOME / LANDING PAGE
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div id="welcome-page">
+    <!-- Animated orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="welcome-content">
+      <!-- Logo -->
+      <div class="welcome-logo">
+        <div class="welcome-logo-icon">🧠</div>
+        <div class="welcome-brand">
+          <div class="welcome-brand-name">Note<span>Genius</span></div>
+          <div class="welcome-brand-sub">AI Content Intelligence</div>
+        </div>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="welcome-headline">
+        Turn Any Content Into<br>
+        <span class="highlight">Instant Genius Notes</span>
+      </h1>
+      <p class="welcome-sub">
+        Upload audio, video, documents or paste any link — NoteGenius instantly generates summaries, key points, flashcards, action items and explainer videos in 19 languages.
+      </p>
+
+      <!-- Feature pills -->
+      <div class="welcome-features">
+        <span class="feature-pill">🎤 Audio & Video</span>
+        <span class="feature-pill">📄 PDF & Docs</span>
+        <span class="feature-pill">🔗 Any Link</span>
+        <span class="feature-pill">🌐 19 Languages</span>
+        <span class="feature-pill">🃏 Flashcards</span>
+        <span class="feature-pill">🎬 Explainer Video</span>
+        <span class="feature-pill">📊 Smart Analysis</span>
+        <span class="feature-pill">📧 Email Draft</span>
+      </div>
+
+      <!-- CTA -->
+      <div class="welcome-cta">
+        <button class="btn-cta" onclick="enterApp()">
+          Get Started Free
+          <span class="cta-arrow">→</span>
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="welcome-stats">
+        <div class="stat-item">
+          <div class="stat-num">19<span>+</span></div>
+          <div class="stat-label">Languages</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5<span>x</span></div>
+          <div class="stat-label">Faster Notes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100<span>%</span></div>
+          <div class="stat-label">Free & Local</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator">
+      <span>scroll down</span>
+      <span>↓</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MAIN APP PAGE
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div id="app-page">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <a class="navbar-brand" href="#" onclick="backToWelcome()">
+        <div class="navbar-icon">🧠</div>
+        <div>
+          <div class="navbar-name">Note<span>Genius</span></div>
+          <div class="navbar-tagline">AI Content Intelligence</div>
+        </div>
+      </a>
+      <div class="navbar-chips">
+        <span class="nav-chip">🎤 Whisper STT</span>
+        <span class="nav-chip">📝 TextRank</span>
+        <span class="nav-chip">🤖 spaCy NLP</span>
+      </div>
+    </nav>
+
+  <main>
+
+    <!-- ── UPLOAD SECTION ── -->
+    <section class="card" id="upload-section">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="card-icon">📁</span>
+          <h2>Input Your Content</h2>
+        </div>
+      </div>
+
+      <!-- Input Mode Tabs -->
+      <div class="input-tabs">
+        <button class="input-tab-btn active" id="tab-btn-audio" onclick="switchInputTab('audio')">🎵 Audio / Video</button>
+        <button class="input-tab-btn"        id="tab-btn-doc"   onclick="switchInputTab('doc')">📄 Document</button>
+        <button class="input-tab-btn"        id="tab-btn-url"   onclick="switchInputTab('url')">🔗 Paste Link</button>
+      </div>
+
+      <!-- Panel: Audio/Video -->
+      <div id="panel-audio" style="display:block;">
+        <div class="drop-zone" id="drop-zone-audio">
+          <div class="drop-icon-wrap">☁️</div>
+          <p class="drop-title">Drag &amp; drop your audio or video file</p>
+          <p class="drop-sub">or <label for="audio-input" class="browse-link">browse files</label></p>
+          <p class="drop-hint">MP3 · WAV · M4A · OGG · FLAC · MP4 · WEBM · Max 60 min</p>
+          <input type="file" id="audio-input" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4,.webm" style="display:none;" />
+        </div>
+        <div id="audio-file-info" class="file-info" style="display:none;"></div>
+      </div>
+
+      <!-- Panel: Document -->
+      <div id="panel-doc" style="display:none;">
+        <div class="drop-zone" id="drop-zone-doc">
+          <div class="drop-icon-wrap">📄</div>
+          <p class="drop-title">Drag &amp; drop your document</p>
+          <p class="drop-sub">or <label for="doc-input" class="browse-link">browse files</label></p>
+          <p class="drop-hint">PDF · DOCX · DOC · TXT</p>
+          <input type="file" id="doc-input" accept=".pdf,.docx,.doc,.txt" style="display:none;" />
+        </div>
+        <div id="doc-file-info" class="file-info" style="display:none;"></div>
+      </div>
+
+      <!-- Panel: URL -->
+      <div id="panel-url" style="display:none;">
+        <div class="url-input-wrap">
+          <span class="url-icon">🔗</span>
+          <input type="url" id="url-input" placeholder="https://example.com/meeting.mp3  or  .pdf  or  .docx" />
+          <button id="url-load-btn" class="btn-load">Load</button>
+        </div>
+        <p class="url-hint">✅ Direct MP3 / MP4 / WAV / PDF / DOCX links &nbsp;·&nbsp; ⚠️ YouTube must be downloaded manually first</p>
+        <div id="url-info" class="file-info" style="display:none;"></div>
+      </div>
+
+      <div class="section-divider"><span>Settings</span></div>
+
+      <div class="options-grid">
+        <div class="option-group">
+          <label for="model-size"><span class="label-icon">🤖</span> Whisper Model</label>
+          <select id="model-size">
+            <option value="tiny">Tiny — fastest</option>
+            <option value="base" selected>Base — recommended</option>
+            <option value="small">Small — more accurate</option>
+            <option value="medium">Medium — high accuracy</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label for="summary-ratio"><span class="label-icon">📊</span> Summary Ratio (%)</label>
+          <input type="number" id="summary-ratio" value="20" min="15" max="25" step="1" />
+        </div>
+      </div>
+      <div class="option-group" style="margin-bottom:16px;">
+        <label for="output-language"><span class="label-icon">🌐</span> Output Language <span class="label-hint">summary, key points & flashcards will be in this language</span></label>
+        <select id="output-language">
+          <option value="en">🇬🇧 English</option>
+          <option value="hi">🇮🇳 Hindi — हिंदी</option>
+          <option value="ur">🇵🇰 Urdu — اردو</option>
+          <option value="pa">🇮🇳 Punjabi — ਪੰਜਾਬੀ</option>
+          <option value="bn">🇧🇩 Bengali — বাংলা</option>
+          <option value="mr">🇮🇳 Marathi — मराठी</option>
+          <option value="gu">🇮🇳 Gujarati — ગુજરાતી</option>
+          <option value="ta">🇮🇳 Tamil — தமிழ்</option>
+          <option value="te">🇮🇳 Telugu — తెలుగు</option>
+          <option value="fr">🇫🇷 French — Français</option>
+          <option value="de">🇩🇪 German — Deutsch</option>
+          <option value="es">🇪🇸 Spanish — Español</option>
+          <option value="zh-CN">🇨🇳 Chinese — 中文</option>
+          <option value="ar">🇸🇦 Arabic — العربية</option>
+          <option value="ja">🇯🇵 Japanese — 日本語</option>
+          <option value="ko">🇰🇷 Korean — 한국어</option>
+          <option value="pt">🇧🇷 Portuguese</option>
+          <option value="ru">🇷🇺 Russian — Русский</option>
+          <option value="it">🇮🇹 Italian — Italiano</option>
+        </select>
+      </div>
+
+      <details class="advanced-options">
+        <summary>Advanced Options (optional)</summary>
+        <div class="advanced-inner">
+          <div class="option-group">
+            <label for="manual-notes">📋 Manual Notes <span class="label-hint">for comparison evaluation</span></label>
+            <textarea id="manual-notes" rows="3" placeholder="Paste your handwritten or typed notes here..."></textarea>
+          </div>
+          <div class="option-group">
+            <label for="reference-transcript">📄 Reference Transcript <span class="label-hint">for WER calculation</span></label>
+            <textarea id="reference-transcript" rows="3" placeholder="Paste the ground-truth transcript here..."></textarea>
+          </div>
+        </div>
+      </details>
+
+      <button id="process-btn" class="btn-primary" disabled>
+        <span id="btn-text">🧠 Analyse with NoteGenius</span>
+        <span id="btn-spinner" class="spinner spinner-hidden"></span>
+      </button>
+    </section>
+
+    <!-- ── PROGRESS SECTION ── -->
+    <section class="card" id="progress-section" style="display:none;">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="card-icon">⚙️</span>
+          <h2>NoteGenius is working its magic...</h2>
+        </div>
+      </div>
+      <div class="progress-steps">
+        <div class="step" id="step-1">
+          <div class="step-left">
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">Transcribing audio</div>
+              <div class="step-desc">Whisper speech-to-text model</div>
+            </div>
+          </div>
+          <span class="step-status" id="step-1-status">⏳</span>
+        </div>
+        <div class="step" id="step-2">
+          <div class="step-left">
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">Generating summary</div>
+              <div class="step-desc">TextRank extractive algorithm</div>
+            </div>
+          </div>
+          <span class="step-status" id="step-2-status">⏳</span>
+        </div>
+        <div class="step" id="step-3">
+          <div class="step-left">
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">Detecting action items</div>
+              <div class="step-desc">NLP keyword + spaCy NER</div>
+            </div>
+          </div>
+          <span class="step-status" id="step-3-status">⏳</span>
+        </div>
+        <div class="step" id="step-4">
+          <div class="step-left">
+            <span class="step-num">4</span>
+            <div>
+              <div class="step-title">Evaluating &amp; generating PDF</div>
+              <div class="step-desc">Metrics + downloadable report</div>
+            </div>
+          </div>
+          <span class="step-status" id="step-4-status">⏳</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RESULTS SECTION ── -->
+    <section class="card" id="results-section" style="display:none;">
+      <div class="results-header">
+        <div class="card-title-wrap">
+          <span class="card-icon">✨</span>
+          <h2>Results</h2>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button id="generate-video-btn" class="btn-gen-video" onclick="generateVideo()" style="display:none;">🎬 Generate Video</button>
+          <a id="download-btn" class="btn-download" href="#" target="_blank" style="display:none;">⬇ Download PDF</a>
+        </div>
+      </div>
+      <div class="metrics-bar" id="metrics-bar"></div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchResultTab('summary')">📝 Summary</button>
+        <button class="tab-btn"        onclick="switchResultTab('keypoints')">🔑 Key Points</button>
+        <button class="tab-btn"        onclick="switchResultTab('actions')">✅ Action Items</button>
+        <button class="tab-btn"        onclick="switchResultTab('analysis')">🧠 Analysis</button>
+        <button class="tab-btn"        onclick="switchResultTab('email')">📧 Email Draft</button>
+        <button class="tab-btn"        onclick="switchResultTab('flashcards')">🃏 Flashcards</button>
+        <button class="tab-btn"        onclick="switchResultTab('transcript')">🎤 Transcript</button>
+        <button class="tab-btn"        onclick="switchResultTab('evaluation')">📊 Evaluation</button>
+        <button class="tab-btn" id="video-tab-btn" onclick="switchResultTab('video')" style="display:none;">🎬 Video</button>
+      </div>
+      <div id="tab-panel-summary"    style="display:block;"><div id="summary-text" class="summary-card"><p></p></div></div>
+      <div id="tab-panel-keypoints"  style="display:none;"><div id="keypoints-list" class="keypoints-grid"></div></div>
+      <div id="tab-panel-actions"    style="display:none;"><div id="actions-list"></div></div>
+      <div id="tab-panel-analysis"   style="display:none;"><div id="analysis-content"></div></div>
+      <div id="tab-panel-email"      style="display:none;"><div id="email-content" class="content-box" style="white-space:pre-wrap;font-family:monospace;font-size:0.85rem;"></div><br><button onclick="copyEmail()" class="btn-copy">📋 Copy Email</button></div>
+      <div id="tab-panel-flashcards" style="display:none;"><div id="flashcards-content"></div></div>
+      <div id="tab-panel-transcript" style="display:none;"><div id="transcript-text"    class="content-box transcript-box"></div></div>
+      <div id="tab-panel-evaluation" style="display:none;"><div id="evaluation-content"></div></div>
+      <div id="tab-panel-video"      style="display:none;">
+        <div id="video-player-wrap" style="text-align:center;padding:16px 0;">
+          <video id="summary-video" controls style="width:100%;max-width:860px;border-radius:12px;background:#000;box-shadow:0 4px 24px rgba(0,0,0,0.18);">
+            Your browser does not support the video tag.
+          </video>
+          <div style="margin-top:12px;">
+            <a id="video-download-btn" href="#" download class="btn-download" style="display:none;">⬇ Download Video</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ERROR BOX ── -->
+    <div class="error-box" id="error-box" style="display:none;">
+      <span class="error-icon">⚠️</span>
+      <div>
+        <div class="error-title">Something went wrong</div>
+        <div id="error-message"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>🧠 NoteGenius</span>
+      <span class="footer-sep">·</span>
+      <span>Bhawna Bains</span>
+      <span class="footer-sep">·</span>
+      <span>Chitkara University</span>
+      <span class="footer-sep">·</span>
+      <span>AI Content Intelligence</span>
+    </div>
+  </footer>
+
+  </div> <!-- end #app-page -->
+
+  <script>
+    /* ─────────────────────────────────────────────────────────────────────────
+       AI Meeting Summariser — Inline JavaScript
+    ───────────────────────────────────────────────────────────────────────── */
+
+    var API_BASE = window.location.origin ;
+    var selectedAudioFile = null;
+    var selectedDocFile   = null;
+    var selectedUrl       = null;
+    var inputMode         = "audio";
+    var lastResult        = null;
+
+    /* ── Welcome Page ────────────────────────────────────────────────────── */
+    function enterApp() {
+      var welcome = document.getElementById("welcome-page");
+      var app     = document.getElementById("app-page");
+      welcome.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+      welcome.style.opacity = "0";
+      welcome.style.transform = "scale(0.97)";
+      setTimeout(function() {
+        welcome.style.display = "none";
+        app.classList.add("visible");
+        app.style.opacity = "0";
+        app.style.transition = "opacity 0.5s ease";
+        setTimeout(function() { app.style.opacity = "1"; }, 50);
+      }, 600);
+    }
+
+    function backToWelcome() {
+      var welcome = document.getElementById("welcome-page");
+      var app     = document.getElementById("app-page");
+      app.classList.remove("visible");
+      welcome.style.display = "flex";
+      welcome.style.opacity = "0";
+      welcome.style.transform = "scale(0.97)";
+      setTimeout(function() {
+        welcome.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+        welcome.style.opacity = "1";
+        welcome.style.transform = "scale(1)";
+      }, 50);
+    }
+
+    /* ── Generate particles ──────────────────────────────────────────────── */
+    (function() {
+      var container = document.getElementById("particles");
+      if (!container) return;
+      for (var i = 0; i < 30; i++) {
+        var p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.animationDuration = (8 + Math.random() * 12) + "s";
+        p.style.animationDelay    = (Math.random() * 10) + "s";
+        p.style.width  = (2 + Math.random() * 3) + "px";
+        p.style.height = p.style.width;
+        p.style.opacity = (0.3 + Math.random() * 0.5).toString();
+        container.appendChild(p);
+      }
+    })();
+
+    /* ── Input Tab Switching ─────────────────────────────────────────────── */
+    function switchInputTab(mode) {
+      inputMode = mode;
+      // Show/hide panels using style.display
+      document.getElementById("panel-audio").style.display = (mode === "audio") ? "block" : "none";
+      document.getElementById("panel-doc").style.display   = (mode === "doc")   ? "block" : "none";
+      document.getElementById("panel-url").style.display   = (mode === "url")   ? "block" : "none";
+      // Update active tab button
+      ["audio","doc","url"].forEach(function(m) {
+        var btn = document.getElementById("tab-btn-" + m);
+        if (m === mode) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+      // Reset process button
+      document.getElementById("process-btn").disabled = true;
+      // Hide error
+      document.getElementById("error-box").style.display = "none";
+    }
+
+    /* ── Result Tab Switching ────────────────────────────────────────────── */
+    function switchResultTab(tab) {
+      var tabs = ["summary","keypoints","actions","analysis","email","flashcards","transcript","evaluation","video"];
+      tabs.forEach(function(t) {
+        var panel = document.getElementById("tab-panel-" + t);
+        if (panel) panel.style.display = (t === tab) ? "block" : "none";
+      });
+      document.querySelectorAll(".tabs .tab-btn").forEach(function(btn, i) {
+        if (tabs[i] === tab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    /* ── Audio Drop Zone ─────────────────────────────────────────────────── */
+    var audioDropZone = document.getElementById("drop-zone-audio");
+    var audioInput    = document.getElementById("audio-input");
+
+    audioDropZone.addEventListener("click", function(e) {
+      // Don't trigger if the label was clicked (it handles its own file picker)
+      if (e.target.tagName === "LABEL") return;
+      audioInput.click();
+    });
+    audioDropZone.addEventListener("dragover", function(e) {
+      e.preventDefault();
+      audioDropZone.classList.add("drag-over");
+    });
+    audioDropZone.addEventListener("dragleave", function() {
+      audioDropZone.classList.remove("drag-over");
+    });
+    audioDropZone.addEventListener("drop", function(e) {
+      e.preventDefault();
+      audioDropZone.classList.remove("drag-over");
+      if (e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
+    });
+    audioInput.addEventListener("change", function() {
+      if (audioInput.files[0]) handleAudioFile(audioInput.files[0]);
+    });
+
+    function handleAudioFile(file) {
+      selectedAudioFile = file;
+      inputMode = "audio";
+      var info = document.getElementById("audio-file-info");
+      info.textContent = "🎵 " + file.name + "  (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
+      info.style.display = "block";
+      document.getElementById("process-btn").disabled = false;
+    }
+
+    /* ── Document Drop Zone ──────────────────────────────────────────────── */
+    var docDropZone = document.getElementById("drop-zone-doc");
+    var docInput    = document.getElementById("doc-input");
+
+    docDropZone.addEventListener("click", function(e) {
+      if (e.target.tagName === "LABEL") return;
+      docInput.click();
+    });
+    docDropZone.addEventListener("dragover", function(e) {
+      e.preventDefault();
+      docDropZone.classList.add("drag-over");
+    });
+    docDropZone.addEventListener("dragleave", function() {
+      docDropZone.classList.remove("drag-over");
+    });
+    docDropZone.addEventListener("drop", function(e) {
+      e.preventDefault();
+      docDropZone.classList.remove("drag-over");
+      if (e.dataTransfer.files[0]) handleDocFile(e.dataTransfer.files[0]);
+    });
+    docInput.addEventListener("change", function() {
+      if (docInput.files[0]) handleDocFile(docInput.files[0]);
+    });
+
+    function handleDocFile(file) {
+      selectedDocFile = file;
+      inputMode = "doc";
+      var info = document.getElementById("doc-file-info");
+      info.textContent = "📄 " + file.name + "  (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
+      info.style.display = "block";
+      document.getElementById("process-btn").disabled = false;
+    }
+
+    /* ── URL Load ────────────────────────────────────────────────────────── */
+    document.getElementById("url-load-btn").addEventListener("click", function() {
+      var val = document.getElementById("url-input").value.trim();
+      if (!val) { showError("Please paste a URL first."); return; }
+      try { new URL(val); } catch(e) { showError("Please enter a valid URL starting with https://"); return; }
+      selectedUrl = val;
+      inputMode   = "url";
+      hideError();
+      var label = val;
+      try {
+        var u = new URL(val);
+        label = u.hostname + u.pathname;
+        if (label.length > 65) label = label.slice(0, 62) + "...";
+      } catch(e) {}
+      var info = document.getElementById("url-info");
+      info.textContent = "🔗 " + label;
+      info.style.display = "block";
+      document.getElementById("process-btn").disabled = false;
+    });
+
+    document.getElementById("url-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") document.getElementById("url-load-btn").click();
+    });
+
+    /* ── Process Button ──────────────────────────────────────────────────── */
+    document.getElementById("process-btn").addEventListener("click", async function() {
+      if (inputMode === "audio" && !selectedAudioFile) { showError("Please select an audio or video file."); return; }
+      if (inputMode === "doc"   && !selectedDocFile)   { showError("Please select a document file."); return; }
+      if (inputMode === "url"   && !selectedUrl)        { showError("Please load a URL first."); return; }
+
+      hideError();
+      setProcessing(true);
+      showProgress();
+
+      // Animate steps with delays
+      [0, 1500, 3000, 4500].forEach(function(delay, i) {
+        setTimeout(function() { activateStep(i + 1); }, delay);
+      });
+
+      try {
+        var response;
+
+        if (inputMode === "audio") {
+          var fd = new FormData();
+          fd.append("audio", selectedAudioFile);
+          fd.append("model_size", document.getElementById("model-size").value);
+          fd.append("summary_ratio", (parseFloat(document.getElementById("summary-ratio").value) / 100).toString());
+          fd.append("manual_notes", document.getElementById("manual-notes").value);
+          fd.append("reference_transcript", document.getElementById("reference-transcript").value);
+          fd.append("output_language", document.getElementById("output-language").value);
+          response = await fetch(API_BASE + "/api/process", { method: "POST", body: fd });
+
+        } else if (inputMode === "doc") {
+          var fd = new FormData();
+          fd.append("document", selectedDocFile);
+          fd.append("summary_ratio", (parseFloat(document.getElementById("summary-ratio").value) / 100).toString());
+          fd.append("manual_notes", document.getElementById("manual-notes").value);
+          fd.append("reference_transcript", document.getElementById("reference-transcript").value);
+          fd.append("output_language", document.getElementById("output-language").value);
+          response = await fetch(API_BASE + "/api/process-doc", { method: "POST", body: fd });
+
+        } else {
+          response = await fetch(API_BASE + "/api/process-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: selectedUrl,
+              model_size: document.getElementById("model-size").value,
+              summary_ratio: parseFloat(document.getElementById("summary-ratio").value) / 100,
+              manual_notes: document.getElementById("manual-notes").value,
+              reference_transcript: document.getElementById("reference-transcript").value,
+              output_language: document.getElementById("output-language").value,
+            })
+          });
+        }
+
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Server error. Please try again.");
+        completeAllSteps();
+        lastResult = data;
+        renderResults(data);
+
+      } catch(err) {
+        showError(err.message);
+        hideProgress();
+      } finally {
+        setProcessing(false);
+      }
+    });
+
+    /* ── Progress Helpers ────────────────────────────────────────────────── */
+    function showProgress() {
+      document.getElementById("progress-section").style.display = "block";
+      document.getElementById("results-section").style.display  = "none";
+      for (var i = 1; i <= 4; i++) {
+        var s = document.getElementById("step-" + i);
+        s.classList.remove("done", "active");
+        document.getElementById("step-" + i + "-status").textContent = "⏳";
+      }
+    }
+
+    function hideProgress() {
+      document.getElementById("progress-section").style.display = "none";
+    }
+
+    function activateStep(n) {
+      for (var i = 1; i < n; i++) {
+        var s = document.getElementById("step-" + i);
+        s.classList.add("done");
+        s.classList.remove("active");
+        document.getElementById("step-" + i + "-status").textContent = "✅";
+      }
+      var cur = document.getElementById("step-" + n);
+      if (cur) {
+        cur.classList.add("active");
+        document.getElementById("step-" + n + "-status").textContent = "🔄";
+      }
+    }
+
+    function completeAllSteps() {
+      for (var i = 1; i <= 4; i++) {
+        var s = document.getElementById("step-" + i);
+        s.classList.add("done");
+        s.classList.remove("active");
+        document.getElementById("step-" + i + "-status").textContent = "✅";
+      }
+    }
+
+    /* ── Render Results ──────────────────────────────────────────────────── */
+    function renderResults(data) {
+      renderMetricsBar(data.evaluation || {}, data.action_item_count, (data.key_points || []).length);
+
+      // Summary — beautiful card
+      var summaryEl = document.getElementById("summary-text");
+      summaryEl.innerHTML = "<p>" + escapeHtml(data.summary || "No summary generated.") + "</p>";
+
+      // Key points — new card style
+      var kpList = document.getElementById("keypoints-list");
+      kpList.innerHTML = "";
+      (data.key_points || []).forEach(function(p, i) {
+        var card = document.createElement("div");
+        card.className = "kp-card";
+        card.style.animationDelay = (i * 0.08) + "s";
+        card.innerHTML = '<div class="kp-num">' + (i+1) + '</div><div class="kp-text">' + escapeHtml(p) + '</div>';
+        kpList.appendChild(card);
+      });
+
+      renderActionItems(data.action_items || []);
+      document.getElementById("transcript-text").textContent = data.transcript || "";
+      renderEvaluation(data.evaluation || {});
+      renderAnalysis(data.analysis || {});
+      renderFlashcards(data.flashcards || []);
+
+      // Show output language badge
+      var langName = data.output_language_name || "English";
+      var langCode = data.output_language || "en";
+      var h2 = document.querySelector("#results-section h2");
+      if (h2) h2.innerHTML = "Results &nbsp;<span style='font-size:0.75rem;background:#eef2ff;color:#4f46e5;padding:3px 10px;border-radius:10px;font-weight:600;'>🌐 " + langName + "</span>";
+
+      // Email draft
+      var emailEl = document.getElementById("email-content");
+      if (emailEl) emailEl.textContent = (data.analysis || {}).email_draft || "No email draft generated.";
+
+      var dlBtn = document.getElementById("download-btn");
+      if (data.pdf_download_url) {
+        dlBtn.href = API_BASE + data.pdf_download_url;
+        dlBtn.style.display = "inline-flex";
+      } else {
+        dlBtn.style.display = "none";
+      }
+
+      // Show generate video button
+      var vidBtn = document.getElementById("generate-video-btn");
+      if (vidBtn) vidBtn.style.display = "inline-flex";
+
+      // Show results, switch to summary tab
+      document.getElementById("results-section").style.display = "block";
+      switchResultTab("summary");
+      document.getElementById("results-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderMetricsBar(m, actionCount, kpCount) {
+      var bar = document.getElementById("metrics-bar");
+      bar.innerHTML = "";
+      var chips = [
+        { label: "Duration",     value: m.audio_duration_minutes    != null ? m.audio_duration_minutes + " min" : "—" },
+        { label: "Processing",   value: m.processing_time_seconds   != null ? m.processing_time_seconds + "s"   : "—" },
+        { label: "Compression",  value: m.compression_ratio_percent != null ? m.compression_ratio_percent + "%" : "—", good: m.compression_within_target },
+        { label: "Key Points",   value: kpCount   != null ? kpCount   : "—" },
+        { label: "Action Items", value: actionCount != null ? actionCount : "—" },
+        { label: "WER",          value: m.word_error_rate_percent   != null ? m.word_error_rate_percent + "%" : "N/A", good: m.wer_within_target }
+      ];
+      chips.forEach(function(chip) {
+        var c = document.createElement("div");
+        c.className = "metric-chip" + (chip.good === true ? " good" : chip.good === false ? " warn" : "");
+        c.innerHTML = '<span class="chip-label">' + chip.label + '</span><span class="chip-value">' + chip.value + '</span>';
+        bar.appendChild(c);
+      });
+    }
+
+    function renderActionItems(items) {
+      var el = document.getElementById("actions-list");
+      el.innerHTML = "";
+      if (!items.length) {
+        el.innerHTML = '<p class="no-items">✅ No action items detected.</p>';
+        return;
+      }
+      items.forEach(function(item, i) {
+        var d = document.createElement("div");
+        d.className = "action-item";
+        d.style.animationDelay = (i * 0.07) + "s";
+        var badges = [];
+        if (item.assignee)       badges.push('<span class="badge badge-assignee">👤 ' + escapeHtml(item.assignee) + '</span>');
+        if (item.has_deadline)   badges.push('<span class="badge badge-deadline">📅 Has Deadline</span>');
+        if (item.confidence_score) badges.push('<span class="badge badge-score">⭐ Score: ' + item.confidence_score + '</span>');
+        d.innerHTML = '<div class="action-text"><strong>' + (i + 1) + '.</strong> ' + escapeHtml(item.text) + '</div>'
+          + (badges.length ? '<div class="action-badges">' + badges.join("") + '</div>' : "");
+        el.appendChild(d);
+      });
+    }
+
+    function renderEvaluation(ev) {
+      var el = document.getElementById("evaluation-content");
+      el.innerHTML = "";
+      var grid = document.createElement("div");
+      grid.className = "eval-grid";
+      var cards = [
+        { label: "Audio Duration",       value: ev.audio_duration_minutes    != null ? ev.audio_duration_minutes + " min" : "—",  note: "Supported range: 1–60 min" },
+        { label: "Processing Time",      value: ev.processing_time_seconds   != null ? ev.processing_time_seconds + "s"   : "—",  note: "Total pipeline time" },
+        { label: "Compression Ratio",    value: ev.compression_ratio_percent != null ? ev.compression_ratio_percent + "%" : "—",  note: "Target: 15–25%", pass: ev.compression_within_target },
+        { label: "Summary Length Ratio", value: ev.summary_length_ratio_percent != null ? ev.summary_length_ratio_percent + "%" : "—", note: "Summary / total sentences" },
+        { label: "Key Points",           value: ev.key_points_extracted      != null ? ev.key_points_extracted      : "—",  note: "Top-ranked sentences" },
+        { label: "Action Items",         value: ev.action_items_detected     != null ? ev.action_items_detected     : "—",  note: "NLP keyword detection" },
+        { label: "Word Error Rate",      value: ev.word_error_rate_percent   != null ? ev.word_error_rate_percent + "%" : "N/A", note: "Target: < 20%", pass: ev.wer_within_target },
+        { label: "Transcript Words",     value: ev.transcript_word_count     != null ? ev.transcript_word_count     : "—",  note: "Full transcript" }
+      ];
+      cards.forEach(function(card) {
+        var c = document.createElement("div");
+        c.className = "eval-card" + (card.pass === true ? " pass" : card.pass === false ? " fail" : "");
+        c.innerHTML = '<div class="eval-label">' + card.label + '</div>'
+          + '<div class="eval-value">' + card.value + '</div>'
+          + '<div class="eval-note">' + card.note + '</div>';
+        grid.appendChild(c);
+      });
+      el.appendChild(grid);
+
+      var cmp = ev.manual_vs_ai_comparison;
+      if (cmp) {
+        var t = document.createElement("div");
+        t.className = "eval-section-title";
+        t.textContent = "Manual Notes vs AI Comparison";
+        el.appendChild(t);
+        var g2 = document.createElement("div");
+        g2.className = "eval-grid";
+        [
+          { label: "F1 Score",  value: cmp.f1_score,      note: "Harmonic mean" },
+          { label: "Overlap",   value: cmp.overlap_score, note: "Jaccard similarity" },
+          { label: "Precision", value: cmp.precision,     note: "AI words in manual" },
+          { label: "Recall",    value: cmp.recall,        note: "Manual words in AI" }
+        ].forEach(function(card) {
+          var c = document.createElement("div");
+          c.className = "eval-card";
+          c.innerHTML = '<div class="eval-label">' + card.label + '</div>'
+            + '<div class="eval-value">' + card.value + '</div>'
+            + '<div class="eval-note">' + card.note + '</div>';
+          g2.appendChild(c);
+        });
+        el.appendChild(g2);
+      }
+    }
+
+    /* ── Utility Helpers ─────────────────────────────────────────────────── */
+    function setProcessing(active) {
+      document.getElementById("process-btn").disabled = active;
+      document.getElementById("btn-text").textContent = active ? "Processing..." : "⚡ Process Meeting";
+      var spinner = document.getElementById("btn-spinner");
+      if (active) {
+        spinner.classList.remove("spinner-hidden");
+      } else {
+        spinner.classList.add("spinner-hidden");
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById("error-message").textContent = msg;
+      document.getElementById("error-box").style.display = "flex";
+    }
+
+    function hideError() {
+      document.getElementById("error-box").style.display = "none";
+    }
+
+    function escapeHtml(text) {
+      var d = document.createElement("div");
+      d.appendChild(document.createTextNode(text));
+      return d.innerHTML;
+    }
+
+    function renderAnalysis(a) {
+      var el = document.getElementById("analysis-content");
+      if (!el) return;
+      el.innerHTML = "";
+      if (!a || Object.keys(a).length === 0) {
+        el.innerHTML = '<p style="color:#94a3b8;padding:20px;">No analysis data available.</p>';
+        return;
+      }
+
+      // Language + Sentiment row
+      var lang = a.language || {};
+      var sent = a.sentiment || {};
+      var topics = a.topics || [];
+      var timeline = a.timeline || [];
+      var keyTerms = a.key_terms || [];
+
+      var html = "";
+
+      // Sentiment card
+      if (sent.label) {
+        html += '<div class="analysis-card">';
+        html += '<div class="analysis-card-title">' + sent.emoji + ' Sentiment Analysis</div>';
+        html += '<div class="sentiment-row">';
+        html += '<div class="sentiment-badge sentiment-' + sent.label.toLowerCase() + '">' + sent.label + '</div>';
+        html += '<div class="sentiment-desc">' + escapeHtml(sent.description || "") + '</div>';
+        html += '</div>';
+        html += '<div class="metric-mini-grid">';
+        html += '<div class="metric-mini"><span class="mini-label">Polarity</span><span class="mini-value">' + sent.polarity + '</span></div>';
+        html += '<div class="metric-mini"><span class="mini-label">Subjectivity</span><span class="mini-value">' + sent.subjectivity + '</span></div>';
+        html += '<div class="metric-mini"><span class="mini-label">Language</span><span class="mini-value">' + (lang.name || "?") + '</span></div>';
+        html += '</div>';
+        html += '</div>';
+      }
+
+      // Topics
+      if (topics.length) {
+        html += '<div class="analysis-card">';
+        html += '<div class="analysis-card-title">🏷️ Topic Tags</div>';
+        html += '<div class="topics-wrap">';
+        topics.forEach(function(t) {
+          html += '<span class="topic-badge">' + t + '</span>';
+        });
+        html += '</div></div>';
+      }
+
+      // Key Terms
+      if (keyTerms.length) {
+        html += '<div class="analysis-card">';
+        html += '<div class="analysis-card-title">🔤 Top Key Terms</div>';
+        html += '<div class="topics-wrap">';
+        keyTerms.forEach(function(t) {
+          html += '<span class="term-badge">' + escapeHtml(t.term) + ' <span class="term-count">' + t.count + '</span></span>';
+        });
+        html += '</div></div>';
+      }
+
+      // Timeline
+      if (timeline.length) {
+        html += '<div class="analysis-card">';
+        html += '<div class="analysis-card-title">⏱️ Timeline</div>';
+        html += '<div class="timeline-list">';
+        timeline.forEach(function(item) {
+          html += '<div class="timeline-item">';
+          html += '<span class="timeline-time">' + escapeHtml(item.time) + '</span>';
+          html += '<span class="timeline-event">' + escapeHtml(item.event) + '</span>';
+          html += '</div>';
+        });
+        html += '</div></div>';
+      }
+
+      el.innerHTML = html || '<p style="color:#94a3b8;padding:20px;">No analysis data.</p>';
+    }
+
+    function copyEmail() {
+      var el = document.getElementById("email-content");
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent).then(function() {
+        var btn = document.querySelector(".btn-copy");
+        if (btn) { btn.textContent = "✅ Copied!"; setTimeout(function(){ btn.textContent = "📋 Copy Email"; }, 2000); }
+      });
+    }
+
+    /* ── Generate Video ──────────────────────────────────────────────────── */
+    function _smartTitle() {
+      // Try to get a meaningful title from the input source
+      if (selectedAudioFile && selectedAudioFile.name) {
+        return selectedAudioFile.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+      }
+      if (selectedDocFile && selectedDocFile.name) {
+        return selectedDocFile.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+      }
+      if (selectedUrl) {
+        // arxiv special case
+        var arxivMatch = selectedUrl.match(/arxiv\.org\/(?:pdf|abs)\/([\d.]+)/);
+        if (arxivMatch) return "arXiv " + arxivMatch[1];
+        // General URL — use last path segment
+        var parts = selectedUrl.replace(/\?.*/, '').split('/').filter(Boolean);
+        var last = parts[parts.length - 1] || "";
+        last = last.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+        if (last.length > 3) return last;
+        return selectedUrl.split('/')[2] || "Summary";
+      }
+      // Try to extract from summary first sentence
+      if (lastResult && lastResult.summary) {
+        var first = lastResult.summary.split(/[.!?]/)[0].trim();
+        if (first.split(' ').length <= 12) return first;
+      }
+      return "Summary";
+    }
+
+    async function generateVideo() {
+      if (!lastResult) return;
+      var btn = document.getElementById("generate-video-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating video...";
+
+      try {
+        var analysis = lastResult.analysis || {};
+        var response = await fetch(API_BASE + "/api/generate-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title:        _smartTitle(),
+            summary:      lastResult.summary      || "",
+            key_points:   lastResult.key_points   || [],
+            action_items: lastResult.action_items || [],
+            topics:       analysis.topics         || [],
+            language:     lastResult.output_language || document.getElementById("output-language").value || "en",
+          })
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Video generation failed.");
+
+        // Load video into player and show video tab
+        var videoEl = document.getElementById("summary-video");
+        var videoUrl = API_BASE + data.video_url;
+        videoEl.src = videoUrl;
+        videoEl.load();
+
+        // Show video download button
+        var dlBtn = document.getElementById("video-download-btn");
+        dlBtn.href = videoUrl;
+        dlBtn.style.display = "inline-flex";
+
+        // Show and activate video tab
+        var videoTabBtn = document.getElementById("video-tab-btn");
+        videoTabBtn.style.display = "block";
+        switchResultTab("video");
+        videoEl.play();
+
+        // Reset generate button
+        btn.textContent = "🎬 Regenerate Video";
+        btn.disabled = false;
+        btn.onclick = generateVideo;
+
+      } catch(err) {
+        btn.textContent = "❌ " + err.message;
+        btn.disabled = false;
+        setTimeout(function() {
+          btn.textContent = "🎬 Generate Video";
+          btn.onclick = generateVideo;
+        }, 4000);
+      }
+    }
+
+    /* ── Flashcards ──────────────────────────────────────────────────────── */
+    function renderFlashcards(cards) {
+      var el = document.getElementById("flashcards-content");
+      if (!el) return;
+      if (!cards || !cards.length) {
+        el.innerHTML = '<p style="color:#94a3b8;padding:20px;text-align:center;">No flashcards generated.</p>';
+        return;
+      }
+
+      var html = '<p style="color:#475569;font-size:0.85rem;margin-bottom:16px;">Click any card to flip and reveal the answer. Use these to revise key concepts.</p>';
+      html += '<div class="flashcard-grid">';
+      cards.forEach(function(card, i) {
+        var cat = card.category || "Concept";
+        var diff = card.difficulty || "Medium";
+        var diffColor = diff === "Easy" ? "#10b981" : diff === "Hard" ? "#ef4444" : "#f59e0b";
+        html += '<div class="flashcard" onclick="this.classList.toggle(\'flipped\')">';
+        html += '<div class="flashcard-inner">';
+        // Front
+        html += '<div class="flashcard-front">';
+        html += '<div class="fc-meta"><span class="fc-cat">' + escapeHtml(cat) + '</span>';
+        html += '<span class="fc-diff" style="color:' + diffColor + '">' + escapeHtml(diff) + '</span></div>';
+        html += '<div class="fc-num">Card ' + (i+1) + '</div>';
+        html += '<div class="fc-question">' + escapeHtml(card.question || "") + '</div>';
+        html += '<div class="fc-hint">👆 Click to reveal answer</div>';
+        html += '</div>';
+        // Back
+        html += '<div class="flashcard-back">';
+        html += '<div class="fc-meta"><span class="fc-cat">' + escapeHtml(cat) + '</span></div>';
+        html += '<div class="fc-answer-label">Answer</div>';
+        html += '<div class="fc-answer">' + escapeHtml(card.answer || "") + '</div>';
+        html += '<div class="fc-hint">👆 Click to flip back</div>';
+        html += '</div>';
+        html += '</div></div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

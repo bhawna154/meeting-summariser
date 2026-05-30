@@ -1,0 +1,15 @@
+openai-whisper==20231117
+torch>=2.0.0
+torchaudio>=2.0.0
+nltk==3.8.1
+spacy==3.7.2
+networkx==3.2.1
+numpy==1.26.4
+pydub==0.25.1
+fpdf2==2.7.9
+flask==3.0.3
+flask-cors==4.0.0
+scikit-learn==1.4.2
+scipy==1.13.0
+jiwer==3.0.4
+ffmpeg-python==0.2.0

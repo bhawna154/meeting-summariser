@@ -1,0 +1,17 @@
+Meeting Notes - Product Team Standup
+Date: May 21, 2026
+Attendees: Sarah (PM), John (Engineering Lead), Priya (Designer), Mike (QA)
+
+Sarah opened the meeting by reviewing last week's sprint goals. The team successfully launched the new user onboarding flow, which reduced drop-off rates by 18 percent. John mentioned that the backend API response times improved significantly after the caching layer was introduced. Priya presented the updated design mockups for the mobile dashboard, which received positive feedback from stakeholders.
+
+John needs to complete the database migration by Friday to unblock the reporting team. The migration involves moving three legacy tables to the new schema and updating all dependent queries. He will coordinate with Mike to ensure QA testing is completed before the weekend deployment window.
+
+Priya will share the final design assets with the engineering team by Wednesday. She also needs to schedule a usability testing session with five external users next week to validate the new navigation structure. The feedback from usability testing will directly influence the next design iteration.
+
+Mike reported three open bugs from last sprint that need to be resolved before the next release. Two of the bugs are related to the payment flow and one affects the notification system. He will assign the payment bugs to John and handle the notification bug himself. All three issues must be resolved and verified by Thursday.
+
+Sarah will send a project status update to the executive team by end of day today. She also plans to schedule a roadmap review meeting for next Monday to align on Q3 priorities. The team agreed that the mobile app performance improvements should be the top priority for the next sprint.
+
+The team discussed the upcoming integration with the third-party analytics platform. John estimated the integration will take approximately two weeks and requires access credentials from the vendor. Sarah will follow up with the vendor to obtain the necessary API keys and documentation.
+
+Action items were assigned and the meeting concluded with a reminder that the next standup is scheduled for Thursday at 10am.
